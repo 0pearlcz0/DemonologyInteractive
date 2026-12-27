@@ -25,12 +25,18 @@ function clean(node) {
 function sections(html, page) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const list = [{ title: page.replaceAll('_', ' '), nodes: [] }];
-  for (const node of doc.querySelector('.mw-parser-output')?.children || []) {
-    if (node.matches('h2, .mw-heading2')) {
-      node.querySelectorAll('.mw-editsection').forEach(n => n.remove());
-      list.push({ title: node.textContent.trim(), nodes: [] });
-    } else list[list.length - 1].nodes.push(node);
-  }
+  // Some pages wrap their headings in extra boxes, so look inside any box that contains one.
+  const walk = parent => {
+    for (const node of parent?.children || []) {
+      if (node.matches(SKIP)) continue;
+      if (node.matches('h2, .mw-heading2')) {
+        node.querySelectorAll('.mw-editsection').forEach(n => n.remove());
+        list.push({ title: node.textContent.trim(), nodes: [] });
+      } else if (node.querySelector('h2')) walk(node);
+      else list[list.length - 1].nodes.push(node);
+    }
+  };
+  walk(doc.querySelector('.mw-parser-output'));
   return list.filter(s => s.nodes.some(n => !n.matches(SKIP) && (n.textContent.trim() || n.querySelector('img'))));
 }
 
@@ -63,10 +69,6 @@ VIEWS.maps = view => wikiPage(view, 'Job_Sites');
 const gearList = VIEWS.equipment;
 VIEWS.equipment = view => { gearList(view); wikiPage(view, 'Equipment'); };
 
-// Cursed objects share one wiki page, so its sections replace the per-item pictures.
-VIEWS.cursed = view => {
-  for (const [name, en, cs] of ITEMS.cursed) {
-    if (en) view.append(el('h2', '', name), el('p', '', L(en, cs)));
-  }
-  wikiPage(view, 'Cursed_Objects');
-};
+// Cursed objects share one wiki page, so its sections replace the old list.
+VIEWS.cursed = view => wikiPage(view, 'Cursed_Objects');
+VIEWS.updates = view => wikiPage(view, 'Update_Log');
