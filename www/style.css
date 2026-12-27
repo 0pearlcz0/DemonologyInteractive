@@ -46,3 +46,15 @@ input{font:inherit;color:inherit;background:#141c1f;border:1px solid #3d4d4f;bor
 .timer span{font-size:.85rem}
 .grid+.grid{margin-top:10px}
 .card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body,h1,.card b,summary{font-family:'Special Elite',serif}
+select{width:100%;margin-bottom:8px;border:1px solid #3d4d4f;border-radius:4px}
+.ev{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+nav button::before{display:block;font-size:1.3rem;content:"✎"}
+nav button:nth-child(2)::before{content:"☠"}
+nav button:nth-child(3)::before{content:"⌕"}
+nav button:nth-child(4)::before{content:"☰"}
+nav button{padding:8px 4px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
+h1{animation:flicker 7s infinite}
+@keyframes flicker{0%,92%,96%,100%{opacity:1}94%{opacity:.55}98%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
