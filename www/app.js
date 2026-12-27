@@ -30,7 +30,7 @@ function card(g, extra) {
 function detail(g) {
   const t = TEXT[lang], info = INFO[g.name], sheet = $('sheet');
   const struck = hunt.struck.includes(g.name);
-  sheet.replaceChildren(el('h1', '', g.name), pics(g.name.toLowerCase().replaceAll(' ', '-')), el('p', '', names(g)));
+  sheet.replaceChildren(el('h1', '', g.name), pics(g.name), el('p', '', names(g)));
   if (info) sheet.append(el('h2', '', t.strength), el('p', '', info[i() * 2]), el('h2', '', t.weak), el('p', '', info[i() * 2 + 1]));
   else sheet.append(el('p', '', t.unknown));
   sheet.append(
@@ -68,17 +68,38 @@ function journal(view, t) {
     el('button', 'wide', t.reset, () => { hunt = fresh(); write('hunt', hunt); render(); }));
 }
 
-// Pictures are optional: a missing file is simply not shown.
-function pics(name) {
+// Pictures are linked from the Demonology Fandom wiki, nothing is copied into the app.
+const API = 'https://demonology.fandom.com/api.php?origin=*&format=json&action=query&redirects=1&generator=images&gimlimit=100&prop=imageinfo&iiprop=url|size&iiurlwidth=600';
+const WORDS = { emf:['emf'], box:['spirit box','spiritbox'], freeze:['freez','thermo','breath'], orb:['orb'], prints:['print','hand'], laser:['laser','projector'], ins:['writing','inscription','book'], wither:['wither','rust','flower','painting'] };
+const requests = {};
+function wikiImages(title) {
+  requests[title] ||= fetch(`${API}&titles=${encodeURIComponent(title)}`)
+    .then(r => r.json())
+    .then(d => Object.values(d.query?.pages || {})
+      .map(p => ({ file: p.title.toLowerCase(), ...p.imageinfo?.[0] }))
+      .filter(p => p.thumburl && p.width >= 200))
+    .catch(() => { delete requests[title]; return []; });
+  return requests[title];
+}
+
+function pics(title, words) {
   const box = el('div', 'pics');
-  for (const n of [1, 2, 3, 4]) {
-    const img = el('img');
-    img.alt = `${name} ${n}`;
-    img.onerror = () => img.remove();
-    img.onclick = () => img.classList.toggle('big');
-    img.src = `img/${name}-${n}.jpg`;
-    box.append(img);
-  }
+  wikiImages(title).then(list => {
+    const found = list.filter(p => !words || words.some(w => p.file.includes(w))).slice(0, 4);
+    for (const p of found) {
+      const img = el('img');
+      img.alt = title;
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => img.remove();
+      img.onclick = () => img.classList.toggle('big');
+      img.src = p.thumburl;
+      box.append(img);
+    }
+    const link = el('a', '', found.length ? 'Demonology Wiki (Fandom)' : 'Wiki ↗');
+    link.href = `https://demonology.fandom.com/wiki/${encodeURIComponent(title)}`;
+    link.target = '_blank';
+    box.append(link);
+  });
   return box;
 }
 
@@ -88,7 +109,7 @@ function evidence(view, t) {
     const item = el('details', 'evidence');
     const list = el('ul');
     list.append(...signs.map(s => el('li', '', s)));
-    item.append(el('summary', '', EVIDENCE[k][lang]), pics(k), el('h2', '', t.how), el('p', '', how),
+    item.append(el('summary', '', EVIDENCE[k][lang]), pics('Evidence', WORDS[k]), el('h2', '', t.how), el('p', '', how),
       el('h2', '', t.see), list, el('h2', '', t.careful), el('p', '', careful));
     view.append(item);
   }
