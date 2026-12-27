@@ -1,0 +1,2 @@
+Put your app icon here as: assets/icon.png (square PNG, 1024x1024).
+Without it the default Capacitor icon is used.

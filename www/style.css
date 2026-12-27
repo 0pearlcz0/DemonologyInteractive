@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0}
+body{background:#10151a;color:#d9d6c8;font-family:serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px}
+h1{font:700 1.5rem cursive}
+h2{font-size:1.05rem;margin:18px 0 8px}
+main{padding:0 16px 24px}
+button,textarea{font:inherit;color:inherit;background:none;border:1px solid #56636b;border-radius:3px;padding:10px}
+#evidence{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev{text-align:left;min-height:52px}
+.ev.yes{background:#c9c6b4;color:#16202a;font-weight:700}
+.ev.yes::before{content:"✓ "}
+.ev.no{opacity:.45;text-decoration:line-through}
+.ev.dead{border-style:dashed;opacity:.3}
+#hint{margin-top:10px;font-style:italic;min-height:1.3em}
+.ghost{background:#c9c6b4 repeating-linear-gradient(transparent 0 23px,#8d9aa055 23px 24px);color:#16202a;padding:10px 12px;margin-bottom:6px;border-left:3px solid #8c1c1c;position:relative}
+.ghost b{font:700 1.2rem cursive;display:block}
+.ghost small{font-size:.85rem}
+.ghost.struck b{text-decoration:line-through 3px #8c1c1c}
+.ghost.struck{opacity:.55}
+.stamp{position:absolute;right:10px;top:8px;border:3px double #8c1c1c;color:#8c1c1c;padding:2px 8px;font-weight:700;transform:rotate(-8deg)}
+textarea{width:100%}
