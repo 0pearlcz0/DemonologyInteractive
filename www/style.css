@@ -35,3 +35,5 @@ select{font:inherit;color:inherit;background:#141c1f;padding:10px}
 .log{white-space:pre-line;line-height:1.5;margin-top:10px}
 input{font:inherit;color:inherit;background:#141c1f;border:1px solid #3d4d4f;border-radius:4px;padding:10px;margin-bottom:8px}
 [hidden]{display:none!important}
+.log li{margin-left:20px}
+.log{white-space:normal}
