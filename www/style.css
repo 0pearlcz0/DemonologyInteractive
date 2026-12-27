@@ -30,3 +30,6 @@ ul{padding-left:20px;line-height:1.6}
 .pics img{width:calc(50% - 4px);border-radius:4px}
 .pics img.big{width:100%}
 .pics a{width:100%;color:#9fc3bd;font-size:.85rem}
+select{font:inherit;color:inherit;background:#141c1f;padding:10px}
+.clock{font-size:3rem;text-align:center}
+.log{white-space:pre-line;line-height:1.5;margin-top:10px}

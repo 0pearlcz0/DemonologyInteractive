@@ -37,6 +37,17 @@ public class Updater extends Plugin {
     }
 
     @PluginMethod
+    public void keepOn(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on"));
+        getActivity().runOnUiThread(() -> {
+            int flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            if (on) getActivity().getWindow().addFlags(flag);
+            else getActivity().getWindow().clearFlags(flag);
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
     public void version(PluginCall call) {
         try {
             call.resolve(new JSObject().put("code", installed()));

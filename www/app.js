@@ -1,6 +1,6 @@
 const TEXT = {
-  en: { journal:'Journal', ghosts:'Ghosts', evidence:'Evidence', reset:'New hunt', possible:'Possible ghosts', notes:'Notes: name, room…', next:'Check next: ', none:'No ghost matches. Recheck your evidence.', strength:'Strength', weak:'Weakness and tells', unknown:'No details yet.', how:'How to get it', see:'What you can see', careful:'Watch out', strike:'Cross out', restore:'Restore', close:'Close', warn:'Details come from fan wikis and may be outdated.' },
-  cs: { journal:'Deník', ghosts:'Duchové', evidence:'Důkazy', reset:'Nový lov', possible:'Možní duchové', notes:'Poznámky: jméno, místnost…', next:'Teď zkus: ', none:'Žádný duch neodpovídá. Zkontroluj důkazy.', strength:'Silná stránka', weak:'Slabina a poznávací znaky', unknown:'Zatím bez detailů.', how:'Jak ho získat', see:'Co můžeš vidět', careful:'Pozor', strike:'Škrtnout', restore:'Vrátit', close:'Zavřít', warn:'Detaily pocházejí z fanouškovských wiki a můžou být zastaralé.' }
+  en: { journal:'Journal', more:'More', ghosts:'Ghosts', evidence:'Evidence', reset:'New hunt', possible:'Possible ghosts', notes:'Notes: name, room…', next:'Check next: ', none:'No ghost matches. Recheck your evidence.', strength:'Strength', weak:'Weakness and tells', unknown:'No details yet.', how:'How to get it', see:'What you can see', careful:'Watch out', strike:'Cross out', restore:'Restore', close:'Close', warn:'Details come from fan wikis and may be outdated.' },
+  cs: { journal:'Deník', more:'Další', ghosts:'Duchové', evidence:'Důkazy', reset:'Nový lov', possible:'Možní duchové', notes:'Poznámky: jméno, místnost…', next:'Teď zkus: ', none:'Žádný duch neodpovídá. Zkontroluj důkazy.', strength:'Silná stránka', weak:'Slabina a poznávací znaky', unknown:'Zatím bez detailů.', how:'Jak ho získat', see:'Co můžeš vidět', careful:'Pozor', strike:'Škrtnout', restore:'Vrátit', close:'Zavřít', warn:'Detaily pocházejí z fanouškovských wiki a můžou být zastaralé.' }
 };
 const $ = id => document.getElementById(id);
 const fresh = () => ({ marks:{}, struck:[], notes:'' });
@@ -119,12 +119,14 @@ function render() {
   const t = TEXT[lang], view = $('view');
   document.documentElement.lang = lang;
   $('lang').textContent = lang === 'cs' ? 'English' : 'Čeština';
-  $('nav').replaceChildren(...['journal', 'ghosts', 'evidence'].map(id =>
+  $('nav').replaceChildren(...['journal', 'ghosts', 'evidence', 'more'].map(id =>
     el('button', id === tab ? 'on' : '', t[id], () => { tab = id; render(); scrollTo(0, 0); })));
   view.replaceChildren();
   if (tab === 'journal') journal(view, t);
   else if (tab === 'ghosts') view.append(el('p', 'hint', t.warn), ...GHOSTS.map(g => card(g)));
-  else evidence(view, t);
+  else if (tab === 'evidence') evidence(view, t);
+  else more(view);
+  window.Capacitor?.Plugins?.Updater?.keepOn({ on: tab === 'journal' });
 }
 $('lang').onclick = () => { lang = lang === 'cs' ? 'en' : 'cs'; write('lang', lang); render(); };
-render();
+addEventListener('DOMContentLoaded', render);

@@ -27,6 +27,8 @@ jobs:
           MAIN=android/app/src/main
           cp native/*.java $MAIN/java/eu/pearlhosting/demonologyinteractive/
           sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application#' $MAIN/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' $MAIN/AndroidManifest.xml
+          printf '\ndependencies { implementation "androidx.work:work-runtime:2.9.1" }\n' >> android/app/build.gradle
           sed -i "s#__REPO__#$GITHUB_REPOSITORY#" www/update.js
           echo "$GITHUB_RUN_NUMBER" > version.txt
       - run: npx cap sync android
