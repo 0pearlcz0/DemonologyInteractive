@@ -14,7 +14,15 @@ function timerCard(key, label) {
   const id = setInterval(() => (out.isConnected ? tick() : clearInterval(id)), 250);
   card.append(el('span', '', label), out,
     el('button', 'wide', clocks[key] ? L('Restart', 'Znovu') : L('Start', 'Start'), () => set(Date.now())),
-    el('button', 'wide', 'Stop', () => set(0)));
+    el('button', 'wide', 'Stop', () => {
+      if (!clocks[key]) return;
+      const times = read('times') || {};
+      times[key] = [Math.floor((Date.now() - clocks[key]) / 1000), ...(times[key] || [])].slice(0, 5);
+      write('times', times);
+      set(0);
+    }));
+  const last = (read('times') || {})[key] || [];
+  card.append(...last.map(s => el('small', '', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)));
   return card;
 }
 

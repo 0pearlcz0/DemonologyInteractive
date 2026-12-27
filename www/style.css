@@ -58,3 +58,4 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
 h1{animation:flicker 7s infinite}
 @keyframes flicker{0%,92%,96%,100%{opacity:1}94%{opacity:.55}98%{opacity:.8}}
 @media (prefers-reduced-motion:reduce){h1{animation:none}}
+.timer small{display:block;opacity:.6;font-size:.8rem}
