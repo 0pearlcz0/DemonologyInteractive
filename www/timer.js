@@ -1,6 +1,6 @@
 // Two stopwatches: they survive an app restart and are also shown in the journal.
-let clocks = { hunt: 0, smudge: 0, ...read('timers') };
-const TIMERS = [['hunt', 'Since last hunt', 'Od posledního lovu'], ['smudge', 'Since smudge', 'Od vykouření']];
+let clocks = { hunt: 0, game: 0, ...read('timers') };
+const TIMERS = [['hunt', 'Since last hunt', 'Od posledního lovu'], ['game', 'Since game start', 'Od začátku hry']];
 
 function timerCard(key, label) {
   const card = el('div', 'timer');
@@ -31,3 +31,18 @@ render = function () {
   if (tab === 'journal') $('view').prepend(timerRow());
 };
 addEventListener('DOMContentLoaded', () => render());
+
+// Holding a ghost card crosses it out, holding it again brings it back.
+const plainCard = card;
+card = function (g, extra) {
+  const c = plainCard(g, extra);
+  if (hunt.struck.includes(g.name)) c.classList.add('struck');
+  c.oncontextmenu = e => {
+    e.preventDefault();
+    hunt.struck = hunt.struck.includes(g.name) ? hunt.struck.filter(n => n !== g.name) : [...hunt.struck, g.name];
+    write('hunt', hunt);
+    navigator.vibrate?.(30);
+    render();
+  };
+  return c;
+};

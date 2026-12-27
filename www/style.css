@@ -45,3 +45,4 @@ input{font:inherit;color:inherit;background:#141c1f;border:1px solid #3d4d4f;bor
 .timer b{display:block;font-size:2rem}
 .timer span{font-size:.85rem}
 .grid+.grid{margin-top:10px}
+.card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
