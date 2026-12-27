@@ -1,6 +1,6 @@
 const TEXT = {
-  en: { journal:'Journal', ghosts:'Ghosts', evidence:'Evidence', reset:'New hunt', possible:'Possible ghosts', notes:'Notes: name, room…', next:'Check next: ', none:'No ghost matches. Recheck your evidence.', strength:'Strength', weak:'Weakness and tells', unknown:'No details yet.', strike:'Cross out', restore:'Restore', close:'Close', warn:'Details come from fan wikis and may be outdated.' },
-  cs: { journal:'Deník', ghosts:'Duchové', evidence:'Důkazy', reset:'Nový lov', possible:'Možní duchové', notes:'Poznámky: jméno, místnost…', next:'Teď zkus: ', none:'Žádný duch neodpovídá. Zkontroluj důkazy.', strength:'Silná stránka', weak:'Slabina a poznávací znaky', unknown:'Zatím bez detailů.', strike:'Škrtnout', restore:'Vrátit', close:'Zavřít', warn:'Detaily pocházejí z fanouškovských wiki a můžou být zastaralé.' }
+  en: { journal:'Journal', ghosts:'Ghosts', evidence:'Evidence', reset:'New hunt', possible:'Possible ghosts', notes:'Notes: name, room…', next:'Check next: ', none:'No ghost matches. Recheck your evidence.', strength:'Strength', weak:'Weakness and tells', unknown:'No details yet.', how:'How to get it', see:'What you can see', careful:'Watch out', strike:'Cross out', restore:'Restore', close:'Close', warn:'Details come from fan wikis and may be outdated.' },
+  cs: { journal:'Deník', ghosts:'Duchové', evidence:'Důkazy', reset:'Nový lov', possible:'Možní duchové', notes:'Poznámky: jméno, místnost…', next:'Teď zkus: ', none:'Žádný duch neodpovídá. Zkontroluj důkazy.', strength:'Silná stránka', weak:'Slabina a poznávací znaky', unknown:'Zatím bez detailů.', how:'Jak ho získat', see:'Co můžeš vidět', careful:'Pozor', strike:'Škrtnout', restore:'Vrátit', close:'Zavřít', warn:'Detaily pocházejí z fanouškovských wiki a můžou být zastaralé.' }
 };
 const $ = id => document.getElementById(id);
 const fresh = () => ({ marks:{}, struck:[], notes:'' });
@@ -30,7 +30,7 @@ function card(g, extra) {
 function detail(g) {
   const t = TEXT[lang], info = INFO[g.name], sheet = $('sheet');
   const struck = hunt.struck.includes(g.name);
-  sheet.replaceChildren(el('h1', '', g.name), el('p', '', names(g)));
+  sheet.replaceChildren(el('h1', '', g.name), pics(g.name.toLowerCase().replaceAll(' ', '-')), el('p', '', names(g)));
   if (info) sheet.append(el('h2', '', t.strength), el('p', '', info[i() * 2]), el('h2', '', t.weak), el('p', '', info[i() * 2 + 1]));
   else sheet.append(el('p', '', t.unknown));
   sheet.append(
@@ -68,6 +68,32 @@ function journal(view, t) {
     el('button', 'wide', t.reset, () => { hunt = fresh(); write('hunt', hunt); render(); }));
 }
 
+// Pictures are optional: a missing file is simply not shown.
+function pics(name) {
+  const box = el('div', 'pics');
+  for (const n of [1, 2, 3, 4]) {
+    const img = el('img');
+    img.alt = `${name} ${n}`;
+    img.onerror = () => img.remove();
+    img.onclick = () => img.classList.toggle('big');
+    img.src = `img/${name}-${n}.jpg`;
+    box.append(img);
+  }
+  return box;
+}
+
+function evidence(view, t) {
+  for (const k of Object.keys(EVIDENCE)) {
+    const [how, signs, careful] = DETAILS[k][lang];
+    const item = el('details', 'evidence');
+    const list = el('ul');
+    list.append(...signs.map(s => el('li', '', s)));
+    item.append(el('summary', '', EVIDENCE[k][lang]), pics(k), el('h2', '', t.how), el('p', '', how),
+      el('h2', '', t.see), list, el('h2', '', t.careful), el('p', '', careful));
+    view.append(item);
+  }
+}
+
 function render() {
   const t = TEXT[lang], view = $('view');
   document.documentElement.lang = lang;
@@ -77,7 +103,7 @@ function render() {
   view.replaceChildren();
   if (tab === 'journal') journal(view, t);
   else if (tab === 'ghosts') view.append(el('p', 'hint', t.warn), ...GHOSTS.map(g => card(g)));
-  else for (const k of Object.keys(EVIDENCE)) view.append(el('h2', '', EVIDENCE[k][lang]), el('p', '', HOWTO[k][i()]));
+  else evidence(view, t);
 }
 $('lang').onclick = () => { lang = lang === 'cs' ? 'en' : 'cs'; write('lang', lang); render(); };
 render();

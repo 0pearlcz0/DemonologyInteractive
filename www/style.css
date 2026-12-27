@@ -22,3 +22,10 @@ textarea,.wide{width:100%;margin-top:8px}
 dialog{color:inherit;background:#141c1f;border:1px solid #6b7c7a;border-radius:8px;width:92%;max-height:85vh;padding:18px;margin:auto}
 dialog::backdrop{background:#000b}
 dialog p{margin:6px 0;line-height:1.45}
+.evidence{border:1px solid #3d4d4f;border-radius:6px;background:#141c1f;padding:0 14px;margin:10px 0}
+.evidence[open]{padding-bottom:14px}
+summary{font:700 1.2rem cursive;padding:16px 0}
+ul{padding-left:20px;line-height:1.6}
+.pics{display:flex;flex-wrap:wrap;gap:8px}
+.pics img{width:calc(50% - 4px);border-radius:4px}
+.pics img.big{width:100%}
