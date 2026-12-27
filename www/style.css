@@ -37,3 +37,7 @@ input{font:inherit;color:inherit;background:#141c1f;border:1px solid #3d4d4f;bor
 [hidden]{display:none!important}
 .log li{margin-left:20px}
 .log{white-space:normal}
+.wiki table{display:block;overflow-x:auto;border-collapse:collapse;margin:8px 0}
+.wiki td,.wiki th{border:1px solid #3d4d4f;padding:6px;vertical-align:top}
+.wiki img{max-width:100%;height:auto;border-radius:4px}
+.wiki p,.wiki h3{margin:8px 0}
