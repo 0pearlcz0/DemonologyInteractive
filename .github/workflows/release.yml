@@ -22,6 +22,13 @@ jobs:
       - name: Version
         run: |
           sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.1.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+      - name: Updater
+        run: |
+          MAIN=android/app/src/main
+          cp native/*.java $MAIN/java/eu/pearlhosting/demonologyinteractive/
+          sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application#' $MAIN/AndroidManifest.xml
+          sed -i "s#__REPO__#$GITHUB_REPOSITORY#" www/update.js
+          echo "$GITHUB_RUN_NUMBER" > version.txt
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleRelease
       - name: Sign
@@ -33,4 +40,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.1.${{ github.run_number }}
-          files: DemonologyInteractive.apk
+          files: |
+            DemonologyInteractive.apk
+            version.txt
