@@ -1,7 +1,8 @@
 name: Release APK
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -20,18 +21,16 @@ jobs:
         run: npx capacitor-assets generate --android
       - name: Version
         run: |
-          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"${GITHUB_REF_NAME#v}\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.1.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleRelease
       - name: Sign
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
           TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           APK=android/app/build/outputs/apk/release/app-release-unsigned.apk
           $TOOLS/zipalign -f 4 $APK aligned.apk
-          $TOOLS/apksigner sign --ks release.keystore --ks-key-alias release --ks-pass env:KEYSTORE_PASSWORD --out DemonologyInteractive.apk aligned.apk
+          $TOOLS/apksigner sign --ks release.keystore --ks-key-alias release --ks-pass pass:demonology --out DemonologyInteractive.apk aligned.apk
       - uses: softprops/action-gh-release@v2
-        with: { files: DemonologyInteractive.apk }
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          files: DemonologyInteractive.apk
